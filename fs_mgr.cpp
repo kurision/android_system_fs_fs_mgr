@@ -1487,7 +1487,12 @@ static void WrapUserdataIfNeeded(FstabEntry* entry, const std::string& actual_bl
         }
     }
 
-    if (has_holders) {
+    // Tissot uses FBE without metadata encryption. Uncompressed Virtual A/B
+    // needs a device-mapper layer under /data even before COW images exist.
+    const bool tissot_virtual_ab = android::base::GetProperty("ro.product.vendor.device", "") ==
+                                          "tissot" &&
+                                  android::base::GetBoolProperty("ro.virtual_ab.enabled", false);
+    if (has_holders || tissot_virtual_ab) {
         WrapUserdata(entry, st.st_rdev, block_device);
     }
 }
